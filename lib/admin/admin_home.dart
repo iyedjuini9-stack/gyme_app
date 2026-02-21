@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-
+import 'live_gym.dart';
+import 'community_page.dart';
+import 'ShopPage.dart';
+import 'FinancePage.dart';
 class AdminHome extends StatefulWidget {
   const AdminHome({super.key});
 
@@ -12,10 +15,10 @@ class _AdminHomeState extends State<AdminHome> {
 
   final List<Widget> _pages = const [
     DashboardPage(),
-    Center(child: Text("Live Gym Page")),
-    Center(child: Text("Community Page")),
-    Center(child: Text("Shop Page")),
-    Center(child: Text("Financement Page")),
+    LiveGymPage(),
+    CommunityPage(),
+    ShopPage(),
+    FinancePage(),
   ];
 
   @override
