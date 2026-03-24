@@ -8,33 +8,58 @@ class FinancePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xfff5f6fa),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          "FINANCE DIAGNOSTIC",
-          style: TextStyle(
-              color: Colors.deepPurple,
-              fontWeight: FontWeight.bold),
-        ),
-        iconTheme:
-            const IconThemeData(color: Colors.deepPurple),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
         child: Column(
-          children: const [
-            BusinessScoreCard(),
-            SizedBox(height: 20),
-            RevenueChartCard(),
-            SizedBox(height: 20),
-            IncomePieCard(),
-            SizedBox(height: 20),
-            MembershipBarCard(),
-            SizedBox(height: 20),
-            RiskRadarCard(),
-            SizedBox(height: 20),
-            ForecastCard(),
+          children: [
+            // Header
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF00C896).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.bar_chart,
+                        color: Color(0xFF00C896), size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    "Finance Diagnostic",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Content
+            const Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    _HealthScoreCard(),
+                    SizedBox(height: 16),
+                    _SummaryCards(),
+                    SizedBox(height: 16),
+                    _RevenueChartCard(),
+                    SizedBox(height: 16),
+                    _IncomePieCard(),
+                    SizedBox(height: 16),
+                    _MembershipBarCard(),
+                    SizedBox(height: 16),
+                    _ForecastCard(),
+                    SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -42,81 +67,211 @@ class FinancePage extends StatelessWidget {
   }
 }
 
-//// BUSINESS SCORE
+// ── HEALTH SCORE ──────────────────────────
 
-class BusinessScoreCard extends StatelessWidget {
-  const BusinessScoreCard({super.key});
+class _HealthScoreCard extends StatelessWidget {
+  const _HealthScoreCard();
 
   @override
   Widget build(BuildContext context) {
-    double score = 78;
+    const double score = 78;
+    const Color scoreColor = Color(0xFF00C896);
 
-    Color scoreColor =
-        score > 75 ? Colors.green : Colors.orange;
-
-    return _cardContainer(
-      child: Column(
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDeco(),
+      child: Row(
         children: [
-          const Text("Business Health Score",
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepPurple)),
-          const SizedBox(height: 20),
           SizedBox(
-            height: 150,
+            width: 90,
+            height: 90,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                SizedBox(
-                  height: 150,
-                  width: 150,
-                  child: CircularProgressIndicator(
-                    value: score / 100,
-                    strokeWidth: 12,
-                    backgroundColor:
-                        Colors.grey.shade300,
-                    valueColor:
-                        AlwaysStoppedAnimation(scoreColor),
+                CircularProgressIndicator(
+                  value: score / 100,
+                  strokeWidth: 9,
+                  backgroundColor: Colors.grey.shade100,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(scoreColor),
+                ),
+                const Text(
+                  "78",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: scoreColor,
                   ),
                 ),
-                Text(
-                  "$score / 100",
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: scoreColor),
-                )
               ],
             ),
-          )
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Business Health",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  "Score: 78 / 100",
+                  style: TextStyle(color: scoreColor, fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: scoreColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    "Good Standing ✓",
+                    style: TextStyle(
+                        color: scoreColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-//// REVENUE CHART
+// ── SUMMARY CARDS ──────────────────────────
 
-class RevenueChartCard extends StatelessWidget {
-  const RevenueChartCard({super.key});
+class _SummaryCards extends StatelessWidget {
+  const _SummaryCards();
 
   @override
   Widget build(BuildContext context) {
-    return _cardContainer(
+    return Row(
+      children: [
+        _summaryCard("Revenue", "12,400 TND", Icons.trending_up,
+            const Color(0xFF6C63FF), "+8%"),
+        const SizedBox(width: 12),
+        _summaryCard("Expenses", "8,200 TND", Icons.trending_down,
+            Colors.redAccent, "+3%"),
+      ],
+    );
+  }
+
+  Widget _summaryCard(String title, String value, IconData icon,
+      Color color, String trend) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: _cardDeco(shadowColor: color),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 18),
+            ),
+            const SizedBox(height: 10),
+            Text(value,
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(title,
+                    style: TextStyle(
+                        color: Colors.grey.shade500, fontSize: 12)),
+                Text(trend,
+                    style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── REVENUE CHART ──────────────────────────
+
+class _RevenueChartCard extends StatelessWidget {
+  const _RevenueChartCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDeco(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Revenue vs Expenses",
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepPurple)),
-          const SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text("Revenue vs Expenses",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
+              Row(
+                children: [
+                  _legend("Revenue", const Color(0xFF6C63FF)),
+                  const SizedBox(width: 10),
+                  _legend("Expenses", Colors.redAccent),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
           SizedBox(
-            height: 220,
+            height: 200,
             child: LineChart(
               LineChartData(
                 borderData: FlBorderData(show: false),
-                titlesData: FlTitlesData(show: true),
+                gridData: FlGridData(
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (v) =>
+                      FlLine(color: Colors.grey.shade100, strokeWidth: 1),
+                ),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (v, _) {
+                        const months = ["Jan", "Feb", "Mar", "Apr", "May"];
+                        if (v.toInt() < months.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(months[v.toInt()],
+                                style: TextStyle(
+                                    color: Colors.grey.shade400,
+                                    fontSize: 10)),
+                          );
+                        }
+                        return const SizedBox();
+                      },
+                    ),
+                  ),
+                ),
                 lineBarsData: [
                   LineChartBarData(
                     spots: const [
@@ -127,8 +282,20 @@ class RevenueChartCard extends StatelessWidget {
                       FlSpot(4, 22),
                     ],
                     isCurved: true,
-                    color: Colors.deepPurple,
-                    barWidth: 4,
+                    color: const Color(0xFF6C63FF),
+                    barWidth: 3,
+                    dotData: const FlDotData(show: false),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF6C63FF).withOpacity(0.15),
+                          const Color(0xFF6C63FF).withOpacity(0.0),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
                   ),
                   LineChartBarData(
                     spots: const [
@@ -140,7 +307,19 @@ class RevenueChartCard extends StatelessWidget {
                     ],
                     isCurved: true,
                     color: Colors.redAccent,
-                    barWidth: 4,
+                    barWidth: 3,
+                    dotData: const FlDotData(show: false),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.redAccent.withOpacity(0.1),
+                          Colors.redAccent.withOpacity(0.0),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -150,128 +329,206 @@ class RevenueChartCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _legend(String label, Color color) {
+    return Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 4),
+        Text(label,
+            style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+      ],
+    );
+  }
 }
 
-//// PIE INCOME
+// ── PIE CHART ──────────────────────────────
 
-class IncomePieCard extends StatelessWidget {
-  const IncomePieCard({super.key});
+class _IncomePieCard extends StatelessWidget {
+  const _IncomePieCard();
 
   @override
   Widget build(BuildContext context) {
-    return _cardContainer(
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDeco(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text("Income Breakdown",
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepPurple)),
-          const SizedBox(height: 15),
-          SizedBox(
-            height: 200,
-            child: PieChart(
-              PieChartData(
-                sections: [
-                  PieChartSectionData(
-                      value: 50,
-                      color: Colors.deepPurple,
-                      title: "Subs"),
-                  PieChartSectionData(
-                      value: 30,
-                      color: Colors.orange,
-                      title: "Shop"),
-                  PieChartSectionData(
-                      value: 20,
-                      color: Colors.green,
-                      title: "PT"),
+              style:
+                  TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              SizedBox(
+                height: 140,
+                width: 140,
+                child: PieChart(
+                  PieChartData(
+                    sectionsSpace: 3,
+                    centerSpaceRadius: 28,
+                    sections: [
+                      PieChartSectionData(
+                        value: 50,
+                        color: const Color(0xFF6C63FF),
+                        title: "50%",
+                        radius: 50,
+                        titleStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      PieChartSectionData(
+                        value: 30,
+                        color: const Color(0xFFF7931E),
+                        title: "30%",
+                        radius: 50,
+                        titleStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      PieChartSectionData(
+                        value: 20,
+                        color: const Color(0xFF00C896),
+                        title: "20%",
+                        radius: 50,
+                        titleStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _pieLegend("Subscriptions", "50%",
+                      const Color(0xFF6C63FF)),
+                  const SizedBox(height: 12),
+                  _pieLegend("Shop", "30%", const Color(0xFFF7931E)),
+                  const SizedBox(height: 12),
+                  _pieLegend(
+                      "Personal Training", "20%", const Color(0xFF00C896)),
                 ],
               ),
-            ),
-          )
+            ],
+          ),
         ],
       ),
     );
   }
+
+  Widget _pieLegend(String label, String percent, Color color) {
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+              color: color, borderRadius: BorderRadius.circular(3)),
+        ),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+            Text(percent,
+                style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold)),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
-//// MEMBERSHIP BAR
+// ── MEMBERSHIP BAR ──────────────────────────
 
-class MembershipBarCard extends StatelessWidget {
-  const MembershipBarCard({super.key});
+class _MembershipBarCard extends StatelessWidget {
+  const _MembershipBarCard();
 
   @override
   Widget build(BuildContext context) {
-    return _cardContainer(
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDeco(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text("Membership Growth",
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepPurple)),
-          const SizedBox(height: 15),
+              style:
+                  TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          const SizedBox(height: 16),
           SizedBox(
-            height: 200,
+            height: 180,
             child: BarChart(
               BarChartData(
                 borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (v) =>
+                      FlLine(color: Colors.grey.shade100, strokeWidth: 1),
+                ),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (v, _) {
+                        const labels = ["New", "Renewed", "Cancelled"];
+                        if (v.toInt() < labels.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(labels[v.toInt()],
+                                style: TextStyle(
+                                    color: Colors.grey.shade400,
+                                    fontSize: 10)),
+                          );
+                        }
+                        return const SizedBox();
+                      },
+                    ),
+                  ),
+                ),
                 barGroups: [
                   BarChartGroupData(x: 0, barRods: [
                     BarChartRodData(
                         toY: 40,
-                        color: Colors.deepPurple)
+                        color: const Color(0xFF6C63FF),
+                        width: 28,
+                        borderRadius: BorderRadius.circular(6))
                   ]),
                   BarChartGroupData(x: 1, barRods: [
                     BarChartRodData(
-                        toY: 25,
-                        color: Colors.redAccent)
+                        toY: 30,
+                        color: const Color(0xFF00C896),
+                        width: 28,
+                        borderRadius: BorderRadius.circular(6))
                   ]),
-                ],
-              ),
-            ),
-          )
-        ],
-      ),
-    );
-  }
-}
-
-//// RISK RADAR
-
-class RiskRadarCard extends StatelessWidget {
-  const RiskRadarCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return _cardContainer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text("Risk Radar",
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepPurple)),
-          const SizedBox(height: 20),
-          SizedBox(
-            height: 180,
-            child: RadarChart(
-              RadarChartData(
-                radarBackgroundColor:
-                    Colors.deepPurple.withOpacity(0.05),
-                dataSets: [
-                  RadarDataSet(
-                    dataEntries: const [
-                      RadarEntry(value: 4),
-                      RadarEntry(value: 3),
-                      RadarEntry(value: 5),
-                      RadarEntry(value: 2),
-                      RadarEntry(value: 4),
-                    ],
-                    fillColor:
-                        Colors.deepPurple.withOpacity(0.4),
-                    borderColor: Colors.deepPurple,
-                  )
+                  BarChartGroupData(x: 2, barRods: [
+                    BarChartRodData(
+                        toY: 10,
+                        color: Colors.redAccent,
+                        width: 28,
+                        borderRadius: BorderRadius.circular(6))
+                  ]),
                 ],
               ),
             ),
@@ -282,64 +539,133 @@ class RiskRadarCard extends StatelessWidget {
   }
 }
 
-//// FORECAST
+// ── FORECAST ──────────────────────────────
 
-class ForecastCard extends StatelessWidget {
-  const ForecastCard({super.key});
+class _ForecastCard extends StatelessWidget {
+  const _ForecastCard();
 
   @override
   Widget build(BuildContext context) {
-    return _cardContainer(
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDeco(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("3-Month Forecast",
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepPurple)),
-          const SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text("3-Month Forecast",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.green.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  "↑ Trending up",
+                  style: TextStyle(
+                      color: Colors.green,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           SizedBox(
-            height: 200,
+            height: 180,
             child: LineChart(
               LineChartData(
                 borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (v) =>
+                      FlLine(color: Colors.grey.shade100, strokeWidth: 1),
+                ),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (v, _) {
+                        const months = ["Mar", "Apr", "May"];
+                        if (v.toInt() < months.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(months[v.toInt()],
+                                style: TextStyle(
+                                    color: Colors.grey.shade400,
+                                    fontSize: 10)),
+                          );
+                        }
+                        return const SizedBox();
+                      },
+                    ),
+                  ),
+                ),
                 lineBarsData: [
                   LineChartBarData(
                     spots: const [
                       FlSpot(0, 25),
                       FlSpot(1, 30),
-                      FlSpot(2, 35),
+                      FlSpot(2, 38),
                     ],
                     isCurved: true,
                     color: Colors.green,
-                    barWidth: 4,
+                    barWidth: 3,
+                    dotData: FlDotData(
+                      show: true,
+                      getDotPainter: (_, __, ___, ____) =>
+                          FlDotCirclePainter(
+                        radius: 4,
+                        color: Colors.green,
+                        strokeWidth: 2,
+                        strokeColor: Colors.white,
+                      ),
+                    ),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.green.withOpacity(0.2),
+                          Colors.green.withOpacity(0.0),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );
   }
 }
 
-//// CARD STYLE
+// ── SHARED CARD STYLE ──────────────────────
 
-Widget _cardContainer({required Widget child}) {
-  return Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.grey.withOpacity(0.1),
-          blurRadius: 10,
-          offset: const Offset(0, 5),
-        )
-      ],
-    ),
-    child: child,
+BoxDecoration _cardDeco({Color shadowColor = Colors.grey}) {
+  return BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    boxShadow: [
+      BoxShadow(
+        color: shadowColor.withOpacity(0.08),
+        blurRadius: 12,
+        offset: const Offset(0, 4),
+      ),
+    ],
   );
 }
